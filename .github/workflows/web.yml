@@ -1,9 +1,10 @@
 name: Deploy website (Cloudflare Worker)
 
 # Builds the TanStack Start site (ip.andam.uk) and deploys it to the owner's own Cloudflare
-# account as the Worker "andam-web". Public Supabase values come from .env; every secret
-# (SUPABASE_SERVICE_ROLE_KEY, STREAM_TOKEN_SECRET, TMDB_API_KEY, …) lives in the Worker's
-# own "Variables and Secrets" in Cloudflare and is kept across deploys.
+# account as the Worker "andam-web". Public Supabase values for the owner's project are pinned
+# here so workspace .env syncs cannot point the live website at a different auth project.
+# Every secret (SUPABASE_SERVICE_ROLE_KEY, STREAM_TOKEN_SECRET, TMDB_API_KEY, …) lives in the
+# Worker's own "Variables and Secrets" in Cloudflare and is kept across deploys.
 on:
   workflow_dispatch:
   push:
@@ -44,12 +45,25 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
       - name: Build
+        env:
+          SUPABASE_PROJECT_ID: dexbsvoftwhxhozdbdzf
+          SUPABASE_URL: https://dexbsvoftwhxhozdbdzf.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_od8kXad3VFniGsK0X61aiQ_drhRaX0T
+          VITE_SUPABASE_PROJECT_ID: dexbsvoftwhxhozdbdzf
+          VITE_SUPABASE_URL: https://dexbsvoftwhxhozdbdzf.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_od8kXad3VFniGsK0X61aiQ_drhRaX0T
+          VITE_SUPABASE_ANON_KEY: sb_publishable_od8kXad3VFniGsK0X61aiQ_drhRaX0T
         run: bun run build
       - name: Check the build uses the current Supabase project
         run: |
           set -euo pipefail
-          ref="$(grep -oP '^VITE_SUPABASE_PROJECT_ID="\K[^"]+' .env)"
+          ref="dexbsvoftwhxhozdbdzf"
           grep -rqs "$ref" .output/public || { echo "::error::client bundle does not reference $ref"; exit 1; }
+          other="$(grep -roE 'https://[a-z0-9-]+\.supabase\.co' .output/public | sort -u | grep -v "https://${ref}\.supabase\.co" || true)"
+          if [ -n "$other" ]; then
+            echo "::error::client bundle references unexpected Supabase URL(s): $other"
+            exit 1
+          fi
           echo "Built against Supabase project $ref"
       - name: Deploy to Cloudflare Workers
         if: github.event_name != 'pull_request'
