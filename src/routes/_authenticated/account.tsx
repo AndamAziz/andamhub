@@ -44,11 +44,13 @@ function AccountPage() {
 
   const LABELS: Record<string, string> = { live: 'Live TV', movies: 'Movies', series: 'Shows' };
   const unlocked = (access.data?.sections ?? []).map((s) => LABELS[s] ?? s);
-  const unlockedLabel = access.data?.admin
-    ? 'As an admin you can open every section.'
-    : unlocked.length
-      ? `Unlocked: ${unlocked.join(', ')}.`
-      : 'Live TV, Movies and Shows are locked — redeem an activation code to unlock them.';
+  const unlockedLabel = !access.data
+    ? 'Checking your access…'
+    : access.data.admin
+      ? 'As an admin you can open every section. No activation code is needed.'
+      : unlocked.length
+        ? `Unlocked: ${unlocked.join(', ')}.`
+        : 'Live TV, Movies and Shows are locked — redeem an activation code to unlock them.';
 
   async function redeem(e: React.FormEvent) {
     e.preventDefault();
@@ -136,22 +138,24 @@ function AccountPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             IPTV is always available. {unlockedLabel}
           </p>
-          <form onSubmit={redeem} className="mt-4 space-y-3">
-            <Label htmlFor="activation-code">Activation code</Label>
-            <Input
-              id="activation-code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="ABCD-EFGH-JKLM"
-              className="min-h-11 font-mono"
-            />
-            {codeMsg && (
-              <p className={`text-sm ${codeOk ? 'text-accent' : 'text-destructive'}`}>{codeMsg}</p>
-            )}
-            <Button type="submit" variant="secondary" className="min-h-11">
-              Redeem code
-            </Button>
-          </form>
+          {access.data && !access.data.admin && (
+            <form onSubmit={redeem} className="mt-4 space-y-3">
+              <Label htmlFor="activation-code">Activation code</Label>
+              <Input
+                id="activation-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="ABCD-EFGH-JKLM"
+                className="min-h-11 font-mono"
+              />
+              {codeMsg && (
+                <p className={`text-sm ${codeOk ? 'text-accent' : 'text-destructive'}`}>{codeMsg}</p>
+              )}
+              <Button type="submit" variant="secondary" className="min-h-11">
+                Redeem code
+              </Button>
+            </form>
+          )}
         </section>
 
         <section className="mt-10 rounded-lg border border-border p-4">

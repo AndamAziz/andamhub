@@ -6,6 +6,9 @@
  * runs server-side against the database — a client flag unlocks nothing.
  */
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
+import { isOwnerEmail } from '@/lib/owner';
+
+export { isOwnerEmail };
 
 export type Section = 'live' | 'movies' | 'series';
 export const SECTIONS: Section[] = ['live', 'movies', 'series'];
@@ -86,12 +89,6 @@ export async function effectiveSections(userId: string): Promise<Section[]> {
  * every provider — no activation code, no per-user provider assignment, and no
  * dependency on a role row existing in the database.
  */
-const OWNER_EMAILS = ['andam@outlook.com'];
-
-export function isOwnerEmail(email: string | null | undefined): boolean {
-  return !!email && OWNER_EMAILS.includes(email.trim().toLowerCase());
-}
-
 /** Resolves what the caller of a public API route is entitled to see. */
 export async function resolveAccess(request: Request): Promise<Access> {
   const token = bearer(request);
