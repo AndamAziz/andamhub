@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
@@ -383,6 +384,10 @@ private fun AccountScreen(onSignIn: () -> Unit, onChanged: () -> Unit, onAdmin: 
                 ) { open(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("https://t.me/AndamAziz"))) }
                 SettingsRow(Icons.Filled.Email, C.Ember, "Email", "info@andam.uk") {
                     open(android.content.Intent(android.content.Intent.ACTION_SENDTO, Uri.parse("mailto:info@andam.uk")))
+                }
+                // Google Play: the privacy policy must also be reachable inside the app.
+                SettingsRow(Icons.Filled.PrivacyTip, Sky, "Privacy Policy", "How Andam uses your data") {
+                    open(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("${Config.BASE_URL}/privacy")))
                 }
             }
 
