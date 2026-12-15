@@ -276,6 +276,9 @@ function AuthPage() {
               <Button type="button" variant="link" className="h-11 px-1 text-muted-foreground" onClick={() => setMode('forgot')}>Forgot password?</Button>
             </>
           )}
+          <a href="/privacy" target="_top" className="inline-flex h-11 items-center px-1 underline-offset-4 hover:underline">
+            Privacy Policy
+          </a>
         </div>
       </section>
     </main>

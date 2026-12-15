@@ -139,6 +139,12 @@ fun LoginScreen(message: String?, onDone: () -> Unit) {
         } else TextButton(onClick = {
             runCatching { CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse("${uk.andam.app.Config.BASE_URL}/auth")) }
         }) { Text("Create an account or reset password", color = C.Faint) }
+        // Google Play: the privacy policy must be reachable inside the app, before any sign-in.
+        if (tv) {
+            Text("Privacy Policy: ip.andam.uk/privacy", color = C.Faint, modifier = Modifier.padding(top = 8.dp))
+        } else TextButton(onClick = {
+            runCatching { CustomTabsIntent.Builder().build().launchUrl(context, Uri.parse("${uk.andam.app.Config.BASE_URL}/privacy")) }
+        }) { Text("Privacy Policy", color = C.Faint) }
         Spacer(Modifier.height(24.dp))
     }
 }
